@@ -1,2 +1,3 @@
-has_control = true;    // El enemigo vuelve a su estado normal y te persigue
-image_blend = c_white; // Vuelve a su color normal
+// El enemigo se recupera del knockback (lo activa el propio jugador al golpearle)
+	has_control = true;
+	image_blend = c_white;

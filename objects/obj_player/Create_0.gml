@@ -1,24 +1,36 @@
-// Velocidades
-hsp = 0;        // Velocidad horizontal
-vsp = 0;        // Velocidad vertical
-grv = 0.5;      // Gravedad
-walksp = 4;     // Velocidad de caminata
-has_control = true; // Variable nueva
-hp = 15; // Tu vida
+if (!variable_global_exists("p1_personaje"))
+    global.p1_personaje = 0;
+if (!variable_global_exists("cpu_personaje"))
+    global.cpu_personaje = 0;
 
-// Estado del personaje
-state = "IDLE";
+event_inherited(); // Hereda todo de obj_fighter_base
 
-parry_activo = 0; // Temporizador para la ventana de bloqueo
+// Sobreescribir lo que sea distinto al base
+hp = 15;
+hp_max = 15;
+velocidad_normal = 4;
+velocidad_rapida = 8;
 
-stamina = 0;        // La energía actual (empieza vacía)
-stamina_max = 100;  // El tope máximo de energía
 
-agachado = false; // Nos dirá si el personaje está agachado o de pie
 
-tiempo_toque_der = 0;   // Temporizador para doble toque derecha
-tiempo_toque_izq = 0;   // Temporizador para doble toque izquierda
-corriendo = false;      // Nos dice si estamos en modo sprint
+// Aplicar recolor si el jugador eligió el segundo personaje
+if (global.p1_personaje == 1)
+{
+    color_base = c_white;
+    sprite_index = spr_player_idle_1;
+}
+else
+{
+    color_base = c_white;
+    sprite_index = spr_player_idle;
+}
 
-velocidad_normal = 4;   // Pon aquí la velocidad normal que ya usabas en tu juego
-velocidad_rapida = 8;   // La velocidad a la que irá al hacer doble toque
+image_blend = color_base;
+
+atacando = false;
+
+
+
+mega_fase = 0;        // En qué fase del super ataque estamos
+mega_target = noone;  // A quién estamos atacando
+mega_timer = 0;

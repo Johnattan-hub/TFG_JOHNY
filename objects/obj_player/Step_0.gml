@@ -1,349 +1,409 @@
-// 1. Obtener entradas del teclado
-if (has_control) 
+// ============================================================
+//  INPUTS
+// ============================================================
+var left  = global.izq;
+var right = global.der;
+var down  = global.abajo;
+
+var key_punio     = keyboard_check_pressed(global.punio);
+var key_patada    = keyboard_check_pressed(global.patada);
+var key_proyectil = keyboard_check_pressed(global.proyectil);
+var key_molotov   = keyboard_check_pressed(global.molotov);
+var key_parry     = keyboard_check_pressed(global.parry);
+var key_cargar    = keyboard_check(global.cargar);
+var key_mega      = keyboard_check_pressed(global.mega);
+
+if (has_control)
 {
-    key_left = keyboard_check(vk_left);
-    key_right = keyboard_check(vk_right);
-    key_jump = keyboard_check_pressed(vk_up);
-} 
-else 
-{
-    // Si no tengo control, es como si no pulsara nada
-    key_left = 0;
-    key_right = 0;
-    key_jump = 0;
-}
-
-// Añade esta variable junto con tus otras teclas (arriba del todo del Step)
-var key_attack = keyboard_check_pressed(ord("X")); // Usaremos la letra X para pegar
-
-
-// --- SISTEMA DE ATAQUE DEL JUGADOR ---
-if (key_attack && has_control == true) 
-{
-    // 1. CONFIGURACIÓN DEL "PUÑO"
-    var ancho_hitbox = 35;       // Más estrecho
-    var alto_hitbox = 20;        // Más bajito (es un cuadradito pequeño)
-    var offset_torso = 70;      // Sube la caja a la mitad del cuerpo (pecho)
-    var distancia_adelante = 75; // Empuja la caja hacia adelante, separándola del jugador
-
-    // 2. CALCULAR EL CENTRO DEL GOLPE
-    // Movemos el centro hacia adelante dependiendo de a dónde mires
-    var x_centro = x + (distancia_adelante * sign(image_xscale)); 
-    var y_centro = y + offset_torso;
-
-    // 3. CREAR LAS ESQUINAS DEL RECTÁNGULO
-    var x1 = x_centro - (ancho_hitbox / 2);
-    var y1 = y_centro - (alto_hitbox / 2);
-    var x2 = x_centro + (ancho_hitbox / 2);
-    var y2 = y_centro + (alto_hitbox / 2);
-
-    // 4. BUSCAR AL ENEMIGO
-    var enemigo = collision_rectangle(x1, y1, x2, y2, obj_enemy, false, true);
-    
-    if (enemigo != noone) 
-    {
-        with (enemigo) 
-        {
-            hp = hp - 1;         
-            has_control = false; 
-            hsp = sign(other.image_xscale) * 8; 
-            vsp = -4; 
-            image_blend = c_red; 
-            alarm[0] = 20;       
-        }
-    }
-}
-// --- NUEVO ATAQUE: PATADA BAJA (TECLA Z) ---
-// Usamos _pressed para que tengas que pulsar la tecla cada vez que pateas
-if (keyboard_check_pressed(ord("Z")) && has_control == true) 
-{
-    // 1. CONFIGURACIÓN DE LA PATADA
-    var ancho_hitbox = 45;       // Un poco más larga que el puño
-    var alto_hitbox = 15;        // Muy finita (es un pie)
-    var offset_y = 120;          
-    var distancia_adelante = 55; // Qué tan lejos llega la pierna
-
-    // 2. CALCULAR EL CENTRO DEL GOLPE
-    var x_centro = x + (distancia_adelante * sign(image_xscale)); 
-    var y_centro = y + offset_y;
-
-    // 3. CREAR LAS ESQUINAS
-    var x1 = x_centro - (ancho_hitbox / 2);
-    var y1 = y_centro - (alto_hitbox / 2);
-    var x2 = x_centro + (ancho_hitbox / 2);
-    var y2 = y_centro + (alto_hitbox / 2);
-
-    // 4. BUSCAR AL ENEMIGO
-    var enemigo = collision_rectangle(x1, y1, x2, y2, obj_enemy, false, true);
-    
-    if (enemigo != noone) 
-    {
-        with (enemigo) 
-        {
-            hp = hp - 1;         
-            has_control = false; 
-            
-            // EFECTO DE LA PATADA: Menos empuje hacia atrás, ¡pero lo levanta más!
-            hsp = sign(other.image_xscale) * 4; 
-            vsp = -8; // Un salto más alto (antes era -4)
-            
-            image_blend = c_blue; // Se pone azul al recibir la patada para distinguirlo
-            alarm[0] = 20;       
-        }
-    }
-}
-// --- NUEVO ATAQUE: PROYECTIL (TECLA C) ---
-if (keyboard_check_pressed(ord("C")) && has_control == true) 
-{
-    // A qué altura de tu cuerpo quieres que salga el disparo
-    // Como tu origen está en la cabeza, usa un número positivo como 50 o 60 (el pecho/manos)
-    var altura_disparo = 60; 
-    
-    // Distancia hacia adelante para que no nazca dentro de tu propio cuerpo
-    var distancia_adelante = 30 * sign(image_xscale);
-    
-    var x_salida = x + distancia_adelante;
-    var y_salida = y + altura_disparo;
-    
-    // Creamos el proyectil en esa posición
-    var bala = instance_create_depth(x_salida, y_salida, depth, obj_proyectil);
-    
-    // Le decimos al proyectil que viaje a velocidad 12, hacia donde estemos mirando
-    bala.hsp = 12 * sign(image_xscale); 
-}
-// --- MECÁNICA DE PARRY (TECLA S) ---
-
-// Reducir el tiempo del parry si está activo
-if (parry_activo > 0) 
-{
-    parry_activo = parry_activo - 1;
-    image_blend = c_aqua; // Todo tu personaje se vuelve color cian/celeste
+    key_left  = keyboard_check(left);
+    key_right = keyboard_check(right);
+    key_jump  = keyboard_check_pressed(global.salto);
 }
 else
 {
-    // Solo devolvemos el color a la normalidad si NO estamos recibiendo daño 
-    // (para no sobreescribir el color rojo de cuando te pegan)
-    if (has_control == true) 
-    {
-        image_blend = c_white; 
-    }
+    key_left  = 0;
+    key_right = 0;
+    key_jump  = 0;
 }
 
-// Activar el parry al pulsar S (dura 15 fotogramas)
-if (keyboard_check_pressed(ord("S")) && has_control == true) 
+// ============================================================
+//  MUERTE DEL JUGADOR
+// ============================================================
+if (hp <= 0)
 {
-    parry_activo = 15; 
+    room_goto(rm_menu);
 }
 
-
-// --- RECARGAR STAMINA (MANTENER TECLA A) ---
-if (keyboard_check(ord("A")) && has_control == true) 
+// ============================================================
+//  SPRINT
+// ============================================================
+if (keyboard_check_pressed(right))
 {
-    hsp = 0; // El personaje se frena en seco para concentrar energía
-    
-    if (stamina < stamina_max) 
-    {
-        stamina = stamina + 0.5; // Se llena en menos de 1 segundo
-    }
+    if (tiempo_toque_der > 0) corriendo = true;
+    else tiempo_toque_der = 15;
 }
-
-// --- ATAQUE PODEROSO (TECLA F) ---
-if (keyboard_check_pressed(ord("F")) && has_control == true) 
+if (keyboard_check_pressed(left))
 {
-    // Solo te deja hacerlo si la stamina está al 100%
-    if (stamina >= stamina_max) 
-    {
-        stamina = 0; // Gasta toda la energía de golpe
-        
-        // Configuramos una Hitbox GIGANTE
-        var ancho_hitbox = 100; 
-        var alto_hitbox = 80;   
-        var offset_y = 30; // Altura del pecho (tus números)
-        var distancia_adelante = 80; 
-
-        var x_centro = x + (distancia_adelante * sign(image_xscale)); 
-        var y_centro = y + offset_y;
-
-        var x1 = x_centro - (ancho_hitbox / 2);
-        var y1 = y_centro - (alto_hitbox / 2);
-        var x2 = x_centro + (ancho_hitbox / 2);
-        var y2 = y_centro + (alto_hitbox / 2);
-
-        var enemigo = collision_rectangle(x1, y1, x2, y2, obj_enemy, false, true);
-        
-        if (enemigo != noone) 
-        {
-            with (enemigo) 
-            {
-                hp = hp - 3; // ¡Quita 3 puntos de vida de un solo golpe!
-                has_control = false; 
-                
-                // Super empuje hacia atrás y un poco hacia arriba
-                hsp = sign(other.image_xscale) * 15; 
-                vsp = -6; 
-                
-                image_blend = c_orange; // El enemigo brilla en naranja por el mega impacto
-                alarm[0] = 40;       
-            }
-        }
-    }
+    if (tiempo_toque_izq > 0) corriendo = true;
+    else tiempo_toque_izq = 15;
 }
+if (!key_right && !key_left) corriendo = false;
 
-// --- SISTEMA DE SPRINT (DOBLE TOQUE) ---
-
-// 1. Restar tiempo a los temporizadores (siempre se van agotando)
-if (tiempo_toque_der > 0) tiempo_toque_der = tiempo_toque_der - 1;
-if (tiempo_toque_izq > 0) tiempo_toque_izq = tiempo_toque_izq - 1;
-
-// 2. Comprobar doble toque DERECHA
-if (keyboard_check_pressed(vk_right)) 
-{
-    if (tiempo_toque_der > 0) 
-    {
-        corriendo = true; // ¡Doble toque detectado!
-    }
-    else 
-    {
-        tiempo_toque_der = 15; // Te da 15 fotogramas para hacer el segundo toque
-    }
-}
-
-// 3. Comprobar doble toque IZQUIERDA
-if (keyboard_check_pressed(vk_left)) 
-{
-    if (tiempo_toque_izq > 0) 
-    {
-        corriendo = true; // ¡Doble toque detectado!
-    }
-    else 
-    {
-        tiempo_toque_izq = 15; // Te da 15 fotogramas para hacer el segundo toque
-    }
-}
-
-// 4. Si sueltas AMBAS teclas, dejas de correr automáticamente
-if (!keyboard_check(vk_right) && !keyboard_check(vk_left)) 
-{
-    corriendo = false;
-}
-
-// 5. Aplicar la velocidad final
-if (corriendo == true) 
-{
-    walksp = velocidad_rapida;
-}
-else 
-{
-    walksp = velocidad_normal;
-}
-// ----------------------------------------
-
-// 2. Calcular movimiento
+// ============================================================
+//  MOVIMIENTO
+// ============================================================
 var move = key_right - key_left;
 hsp = move * walksp;
-vsp = vsp + grv;
 
-// --- LÓGICA DEL SALTO Y DOBLE SALTO CON EFECTO ---
-
-// 1. Recargar saltos al pisar el suelo
-if (place_meeting(x, y + 1, obj_wall)) 
+// ============================================================
+//  AGACHARSE
+// ============================================================
+if (keyboard_check(down) && place_meeting(x, y + 1, obj_wall))
 {
-    saltos_restantes = 2; 
-}
-
-// 2. Saltar al pulsar Espacio
-if (keyboard_check_pressed(vk_space) && has_control == true) 
-{
-    if (saltos_restantes > 0) 
+    if (!agachado)
     {
-        // PRIMER SALTO (Desde el suelo)
-        if (saltos_restantes == 2) 
-        {
-            vsp = -12; 
-        } 
-        // SEGUNDO SALTO (En el aire)
-        else if (saltos_restantes == 1) 
-        {
-            vsp = -8; 
-            
-            // Aquí es donde "invocamos" la nube que creamos en la Parte 1
-            var pies_y = y + 120; // 120 es la distancia hasta tus pies
-            instance_create_depth(x, pies_y, depth + 1, obj_efecto_salto);
-        }
-        
-        // Gastamos un salto
-        saltos_restantes = saltos_restantes - 1;
-    }
-}
-// 4. Colisión Horizontal
-if (place_meeting(x + hsp, y, obj_wall)) {
-    while (!place_meeting(x + sign(hsp), y, obj_wall)) {
-        x = x + sign(hsp);
+        agachado = true;
+        image_yscale = 0.5;
     }
     hsp = 0;
 }
-x = x + hsp;
-
-// 5. Colisión Vertical
-if (place_meeting(x, y + vsp, obj_wall)) {
-    while (!place_meeting(x, y + sign(vsp), obj_wall)) {
-        y = y + sign(vsp);
-    }
-    vsp = 0;
-}
-y = y + vsp;
-
-// --- GESTIÓN DE ANIMACIÓN ---
-
-// Si no estamos en el suelo
-if (!place_meeting(x, y + 1, obj_wall)) {
-    // sprite_index = spr_player_jump;  <-- COMENTADO PARA QUE NO DE ERROR
-    // Si ya creaste el sprite spr_player_jump, quita las // del principio
-} 
-else 
+else
 {
-    // Si estamos en el suelo...
-    if (hsp == 0) 
+    if (agachado && !place_meeting(x, y - 128, obj_wall))
     {
-        sprite_index = spr_player_idle; 
-    } 
-    else 
-    {
-        sprite_index = spr_player_walk;
-        image_xscale = sign(hsp); 
+        agachado = false;
+        image_yscale = 1;
     }
 }
 
-// --- AGACHARSE (FLECHA ABAJO) ---
-
-// 1. Si pulsas Abajo y tienes los pies en el suelo...
-if (keyboard_check(vk_down) && place_meeting(x, y + 1, obj_wall)) 
+// ============================================================
+//  SALTO
+// ============================================================
+if (key_jump && has_control)
 {
-    // Si no estábamos agachados, nos agachamos ahora
-    if (agachado == false) 
+    if (saltos_restantes == 2)
     {
-        agachado = true;
-        image_yscale = 0.5; // Aplasta tu personaje a la mitad de altura
-        y = y + 60;         // Bajamos tu cuerpo para que no flotes
+        vsp = -12;
+        saltos_restantes--;
     }
-    
-    // Hacemos que no puedas caminar mientras te agachas 
-    // (si quieres caminar agachado, borra esta línea)
-    hsp = 0; 
-}
-// 2. Si sueltas la tecla Abajo...
-else 
-{
-    // Si estábamos agachados, toca levantarse
-    if (agachado == true) 
+    else if (saltos_restantes == 1)
     {
-        // TRUCO DE SEGURIDAD: Comprobamos que no haya un techo justo encima
-        // para no quedarnos atascados dentro de la pared al crecer
-        if (!place_meeting(x, y - 60, obj_wall)) 
+        vsp = -8;
+        instance_create_depth(x, y, depth + 1, obj_efecto_salto);
+        saltos_restantes--;
+    }
+}
+
+// ============================================================
+//  PARRY
+// ============================================================
+if (key_parry && has_control)
+    parry_activo = 15;
+
+// ============================================================
+//  STAMINA
+// ============================================================
+if (key_cargar && has_control)
+{
+    hsp = 0;
+    if (stamina < stamina_max) stamina += 0.5;
+}
+
+// ============================================================
+//  ATAQUES
+// ============================================================
+if (key_punio && has_control)
+{
+	sprite_index = spr_player_golpe; // Sprite de golpe
+	atacando= true;
+    alarm[8] = 10;                   // Restaurar en 10 frames
+    var hb_w = 35, hb_h = 20;
+    var cx = x + (50 * sign(image_xscale));
+    var cy = y - 58;
+    var enemigo = collision_rectangle(cx-hb_w/2, cy-hb_h/2, cx+hb_w/2, cy+hb_h/2, obj_enemy, false, true);
+    if (enemigo != noone)
+        with (enemigo) { hp -= 1; has_control = false; hsp = sign(other.image_xscale)*8; vsp = -4; image_blend = c_red; alarm[0] = 20; }
+}
+
+if (key_patada && has_control)
+{
+    var hb_w = 45, hb_h = 15;
+    var cx = x + (55 * sign(image_xscale));
+    var cy = y - 18;
+    var enemigo = collision_rectangle(cx-hb_w/2, cy-hb_h/2, cx+hb_w/2, cy+hb_h/2, obj_enemy, false, true);
+    if (enemigo != noone)
+        with (enemigo) { hp -= 1; has_control = false; hsp = sign(other.image_xscale)*4; vsp = -8; image_blend = c_blue; alarm[0] = 20; }
+}
+
+if (key_proyectil && has_control)
+{
+    var bala = instance_create_depth(x + 30*sign(image_xscale), y-68, depth, obj_proyectil);
+    bala.image_xscale = -image_xscale;
+    bala.hspeed = 10 * sign(image_xscale);
+}
+
+if (key_molotov && has_control)
+{
+    var bomba = instance_create_depth(x, y-64, depth-1, obj_molotov);
+    bomba.vspeed = -7;
+    bomba.hspeed = 6 * image_xscale;
+}
+
+// ============================================================
+//  MEGA GOLPE — MÁQUINA DE ESTADOS
+// ============================================================
+
+// ACTIVAR
+if (key_mega && has_control && stamina >= stamina_max && mega_fase == 0)
+{
+    if (instance_exists(obj_enemy))
+    {
+		sprite_index = spr_guadana;  // Visual: se ve la guadaña
+		ask_index = -1;              // Colisión: sin máscara, no choca con nada
+        stamina = 0;
+        mega_fase = 1;
+        mega_timer = 0;
+        mega_target = instance_nearest(x, y, obj_enemy);
+
+        // Congelar ambos
+        has_control = false;
+        hsp = 0; vsp = 0;
+        mega_target.has_control = false;
+        mega_target.hsp = 0;
+        mega_target.vsp = 0;
+		
+		
+		mega_target.en_mega_ataque = true;
+		sprite_index = spr_guadana;
+    }
+}
+
+// FASE 1: Mover enemigo al centro-alto suavemente
+if (mega_fase == 1 && instance_exists(mega_target))
+{
+    var dest_x = room_width / 2;
+    var dest_y = room_height / 4;
+
+    mega_target.x += (dest_x - mega_target.x) * 0.06;
+    mega_target.y += (dest_y - mega_target.y) * 0.06;
+    mega_target.hsp = 0;
+    mega_target.vsp = 0;
+
+    mega_target.image_blend = (current_time mod 120 < 60)
+        ? make_color_rgb(255, 200, 50) : c_white;
+
+    mega_timer++;
+
+    var dist = point_distance(mega_target.x, mega_target.y, dest_x, dest_y);
+    if (dist < 8 && mega_timer > 60)
+    {
+        mega_target.x = dest_x;
+        mega_target.y = dest_y;
+        mega_timer = 0;
+        mega_fase = 2;
+    }
+}
+
+// FASE 2: Jugador vuela hacia el enemigo desde abajo
+if (mega_fase == 2 && instance_exists(mega_target))
+{
+    mega_timer++;
+
+    x += (mega_target.x - x- 80) * 0.1;
+    y += (mega_target.y - y) * 0.1; // Se queda DEBAJO del enemigo
+    hsp = 0; vsp = 0;
+
+    mega_target.image_blend = (mega_timer mod 20 < 10)
+        ? c_white : make_color_rgb(200, 200, 255);
+
+    if (mega_timer > 50)
+    {
+        mega_timer = 0;
+        mega_fase = 3; // Primer golpe: izquierda a derecha
+    }
+}
+
+// FASE 3: Primer golpe — jugador se mueve de izquierda a derecha
+if (mega_fase == 3 && instance_exists(mega_target))
+{
+    mega_timer++;
+
+    // Movimiento de izquierda a derecha barriendo
+    var offset_x = lerp(-80, 80, mega_timer / 25);
+    x = mega_target.x + offset_x;
+    y = mega_target.y ;
+    image_xscale = 1; // Mira a la derecha durante el barrido
+    hsp = 0; vsp = 0;
+
+    // A mitad del barrido lanza el slash
+    if (mega_timer == 13)
+    {
+        var s = instance_create_depth(mega_target.x, mega_target.y, depth-1, obj_efecto_slash);
+        s.angulo = 50;
+        mega_target.hp -= 2;
+        mega_target.image_blend = c_red;
+    }
+
+    if (mega_timer > 35)
+    {
+        mega_target.image_blend = c_white;
+        mega_timer = 0;
+        mega_fase = 4;
+    }
+}
+
+// FASE 4: Segundo golpe — jugador se mueve de derecha a izquierda
+if (mega_fase == 4 && instance_exists(mega_target))
+{
+    mega_timer++;
+
+    // Movimiento de derecha a izquierda
+    var offset_x = lerp(80, -80, mega_timer / 25);
+    x = mega_target.x + offset_x;
+    y = mega_target.y;
+    image_xscale = -1; // Mira a la izquierda durante el barrido
+    hsp = 0; vsp = 0;
+
+    // A mitad del barrido lanza el slash
+    if (mega_timer == 13)
+    {
+        var s = instance_create_depth(mega_target.x, mega_target.y, depth-1, obj_efecto_slash);
+        s.angulo = 130;
+        mega_target.hp -= 2;
+        mega_target.image_blend = c_red;
+    }
+
+    if (mega_timer > 35)
+    {
+        mega_target.image_blend = c_white;
+        mega_timer = 0;
+        mega_fase = 5;
+    }
+}
+
+// FASE 5: Tercer golpe — jugador baja de arriba a abajo
+if (mega_fase == 5 && instance_exists(mega_target))
+{
+    mega_timer++;
+
+    // Movimiento de arriba a abajo
+    var offset_y = lerp(-120, 60, mega_timer / 25);
+    x = mega_target.x;
+    y = mega_target.y + offset_y;
+    image_xscale = 1;
+    hsp = 0; vsp = 0;
+
+    // A mitad de la bajada lanza el slash
+    if (mega_timer == 13)
+    {
+        var s = instance_create_depth(mega_target.x, mega_target.y, depth-1, obj_efecto_slash);
+        s.angulo = 0;
+        s.largo = 30;
+        mega_target.hp -= 2;
+        mega_target.image_blend = c_orange;
+    }
+
+    if (mega_timer > 35)
+    {
+        mega_timer = 0;
+        mega_fase = 6; // Fase de pausa antes del empuje
+    }
+}
+
+// FASE 6: Pausa final — jugador cae al suelo, enemigo flota
+if (mega_fase == 6 && instance_exists(mega_target))
+{
+    mega_timer++;
+	
+	if (global.p1_personaje == 1)
+            sprite_index = spr_caida;
+        else
+            sprite_index = spr_caida;
+
+    // El jugador cae al suelo suavemente
+    if (!place_meeting(x, y + 1, obj_wall))
+        y += 6;
+
+    // El enemigo sigue flotando en su sitio
+    mega_target.hsp = 0;
+    mega_target.vsp = 0;
+
+    // Parpadeo del enemigo antes del empuje
+    mega_target.image_blend = (mega_timer mod 15 < 7)
+        ? c_red : c_white;
+
+    if (mega_timer > 60) // 1 segundo flotando
+    {
+        // Empuje lateral aleatorio
+        if (instance_exists(mega_target))
         {
-            agachado = false;
-            image_yscale = 1; // Vuelves a tu altura normal
-            y = y - 60;       // Subimos la cabeza a su sitio original
+            mega_target.en_mega_ataque = false;
+            mega_target.has_control = false;
+            mega_target.hsp = choose(-5, 5); // Dirección aleatoria
+            mega_target.vsp = 0;             // Sin empuje vertical
+            mega_target.alarm[0] = 50;
         }
+
+        // Jugador recupera control
+        mega_fase = 0;
+        mega_target = noone;
+        mega_timer = 0;
+        has_control = true;
+        mask_index = sprite_index;
+        image_blend = color_base;
+        saltos_restantes = 2;
+
+        if (global.p1_personaje == 1)
+            sprite_index = spr_player_idle_1;
+        else
+            sprite_index = spr_player_idle;
     }
 }
+
+// SEGURIDAD: si el enemigo muere durante el super ataque
+if (mega_fase > 0 && !instance_exists(mega_target))
+{
+    mega_fase = 0;
+    mega_target = noone;
+    mega_timer = 0;
+    has_control = true;
+    mask_index = sprite_index;
+    image_blend = color_base;
+    saltos_restantes = 2;
+
+    if (global.p1_personaje == 1)
+        sprite_index = spr_player_idle_1;
+    else
+        sprite_index = spr_player_idle;
+}
+
+// ============================================================
+//  ANIMACIÓN
+// ============================================================
+if (key_right) facing = 1;
+if (key_left)  facing = -1;
+image_xscale = facing;
+
+// Solo cambiar sprite si no estamos atacando ni en mega ataque
+if (!atacando && mega_fase == 0)
+{
+    if (hsp != 0) // Si se está moviendo
+    {
+        if (global.p1_personaje == 1)
+            sprite_index = spr_player_walk_1;
+        else
+            sprite_index = spr_player_walk;
+    }
+    else // Si está parado
+    {
+        if (global.p1_personaje == 1)
+            sprite_index = spr_player_idle_1;
+        else
+            sprite_index = spr_player_idle;
+    }
+}
+
+// ============================================================
+//  HEREDAR: física, colisiones, parry, llamas
+// ============================================================
+event_inherited();

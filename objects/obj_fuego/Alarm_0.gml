@@ -1,0 +1,1 @@
+	instance_destroy(); // El fuego se apaga tras 120 frames

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"key_to_name",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"key_to_name",
+  "parent":{
+    "name":"TFG",
+    "path":"TFG.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

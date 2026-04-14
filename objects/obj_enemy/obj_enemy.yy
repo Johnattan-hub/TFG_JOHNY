@@ -12,10 +12,13 @@
   "name":"obj_enemy",
   "overriddenProperties":[],
   "parent":{
-    "name":"objetos",
-    "path":"folders/objetos.yy",
+    "name":"personajes",
+    "path":"folders/objetos/personajes.yy",
   },
-  "parentObjectId":null,
+  "parentObjectId":{
+    "name":"obj_fighter_base",
+    "path":"objects/obj_fighter_base/obj_fighter_base.yy",
+  },
   "persistent":false,
   "physicsAngularDamping":0.1,
   "physicsDensity":0.5,

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"_hacer_ataque",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"_hacer_ataque",
+  "parent":{
+    "name":"TFG",
+    "path":"TFG.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

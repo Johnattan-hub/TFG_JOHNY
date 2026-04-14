@@ -1,1 +1,0 @@
-puede_atacar = true; // El enemigo ya ha descansado y puede volver a pegarte

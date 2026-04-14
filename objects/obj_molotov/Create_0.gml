@@ -1,0 +1,1 @@
+	gravity = 0.4; // GameMaker aplica esta gravedad automáticamente cada step

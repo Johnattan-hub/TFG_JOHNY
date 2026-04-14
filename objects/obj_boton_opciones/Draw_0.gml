@@ -1,12 +1,27 @@
-draw_self(); // Esto dibuja el rectángulo azul
+draw_self(); // Esto dibuja tu botón (el portal)
 
-draw_set_halign(fa_center); // Alinea el texto al centro horizontal
-draw_set_valign(fa_middle); // Alinea el texto al centro vertical
-draw_set_color(c_white);    // Pone el texto en blanco
+// 1. Cargamos la fuente grande que acabas de crear
+draw_set_font(fnt_menu);
 
-// Aquí escribimos lo que pone en el botón
+// 2. Alineamos el texto al centro
+draw_set_halign(fa_center); 
+draw_set_valign(fa_middle); 
+
+// --- TRUCO PRO: Sombra negra para que resalte ---
+draw_set_color(c_black);
+// Dibujamos el texto un poco movido (x+3, y+3) en negro
+draw_text(x + 1, y + 1, "OPCIONES"); 
+draw_text(x + 2, y + 2, "OPCIONES"); 
+
+// 3. Establecemos el color de la letra principal
+// Puedes usar c_yellow, c_red, c_aqua, c_orange...
+draw_set_color(c_white); 
+
+// Dibujamos el texto normal en el centro
 draw_text(x, y, "OPCIONES"); 
 
-// Restauramos por si acaso
+// 4. Limpieza: Restauramos los valores por si acaso para no romper otros textos
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
+draw_set_font(-1); // Restaura la fuente por defecto
+draw_set_color(c_white); // Restaura el color

@@ -10,8 +10,8 @@
   "name":"obj_proyectil",
   "overriddenProperties":[],
   "parent":{
-    "name":"objetos",
-    "path":"folders/objetos.yy",
+    "name":"ataques",
+    "path":"folders/objetos/ataques.yy",
   },
   "parentObjectId":null,
   "persistent":false,
@@ -31,7 +31,10 @@
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
   "solid":false,
-  "spriteId":null,
+  "spriteId":{
+    "name":"spr_proyectil",
+    "path":"sprites/spr_proyectil/spr_proyectil.yy",
+  },
   "spriteMaskId":null,
   "visible":true,
 }
