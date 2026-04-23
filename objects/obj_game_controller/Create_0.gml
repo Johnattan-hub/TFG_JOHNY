@@ -1,3 +1,4 @@
+global.dios_desbloqueado = false;
 global.p1_personaje = 0; // 0 = original, 1 = recolor
 global.cpu_personaje = 0; 
 

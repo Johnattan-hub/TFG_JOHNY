@@ -1,3 +1,7 @@
+if (!variable_global_exists("dios_desbloqueado"))
+    global.dios_desbloqueado = false;
+	
+
 var gw = display_get_gui_width();
 var gh = display_get_gui_height();
 var cx = gw * 0.5;
@@ -35,96 +39,106 @@ draw_line(cx - gw*0.35, 82, cx + gw*0.35, 82);
 draw_set_alpha(1);
 
 // ============================================================
-//  TARJETAS DE SELECCIÓN
+//  TARJETAS DE SELECCIÓN CON FLECHAS
 // ============================================================
 card_w = gw * 0.18;
 card_h = gh * 0.28;
 cards_y = 92;
 
-// Posiciones X de las tarjetas de cada lado
 cards_p1_x[0] = cx - gw*0.38;
 cards_p1_x[1] = cx - gw*0.38 + card_w + 12;
 cards_p2_x[0] = cx + gw*0.08;
 cards_p2_x[1] = cx + gw*0.08 + card_w + 12;
 
-var nombres  = ["ORIGINAL", "RECOLOR"];
-var colores  = [make_color_rgb(74,144,212), make_color_rgb(180,80,180)];
-
-// --- Etiquetas de lado ---
+// Etiquetas
 draw_set_color(make_color_rgb(74, 144, 212));
 draw_text(cx - gw*0.22, cards_y - 16, "- JUGADOR 1 -");
 draw_set_color(make_color_rgb(212, 74, 74));
 draw_text(cx + gw*0.22, cards_y - 16, "- CPU -");
 
+// Personajes disponibles según desbloqueo
+var total_chars = global.dios_desbloqueado ? 3 : 2;
+var char_nombres = ["ORIGINAL", "RECOLOR", "DIOS"];
+var char_sprites_p1 = [spr_player_idle, spr_player_idle_1, spr_dios];
+var char_sprites_p2 = [spr_enemy, spr_enemy, spr_dios];
+
+// Calcular qué dos personajes mostrar según la página
+var p1_idx0 = (p1_pagina * 2) mod total_chars;
+var p1_idx1 = (p1_pagina * 2 + 1) mod total_chars;
+var p2_idx0 = (cpu_pagina * 2) mod total_chars;
+var p2_idx1 = (cpu_pagina * 2 + 1) mod total_chars;
+
+// --- TARJETAS JUGADOR 1 ---
 for (var i = 0; i < 2; i++)
 {
-    // --- Tarjeta JUGADOR 1 ---
-    var cx1 = cards_p1_x[i];
-    var sel_p1 = (p1_sel == i);
+    var idx = (i == 0) ? p1_idx0 : p1_idx1;
+    if (idx >= total_chars) continue; // No mostrar si no hay personaje
 
-    // Fondo tarjeta
+    var cx1    = cards_p1_x[i];
+    var sel_p1 = (p1_sel == idx);
+    var spr    = char_sprites_p1[idx];
+    var esc    = (card_h * 0.65) / sprite_get_height(spr);
+
     draw_set_color(sel_p1 ? make_color_rgb(14,24,44) : color_card);
     draw_rectangle(cx1, cards_y, cx1+card_w, cards_y+card_h, false);
     draw_set_color(sel_p1 ? make_color_rgb(74,144,212) : make_color_rgb(40,28,14));
     draw_rectangle(cx1, cards_y, cx1+card_w, cards_y+card_h, true);
 
-    // Sprite del jugador centrado en la tarjeta
-    var sprite_x = cx1 + card_w/2;
-    var sprite_y = cards_y + card_h*0.75;
-    var sprite_escala = (card_h * 0.65) / sprite_get_height(spr_player_idle);
+    draw_sprite_ext(spr, 0, cx1+card_w/2, cards_y+card_h*0.75, esc, esc, 0, c_white, 1);
 
-    // Recolor si es el segundo personaje
-    if (i == 1)
-        draw_sprite_ext(spr_player_idle_1, 0, sprite_x, sprite_y,
-                        sprite_escala, sprite_escala,
-                        0, c_white, 1);
-    else
-        draw_sprite_ext(spr_player_idle, 0, sprite_x, sprite_y,
-                        sprite_escala, sprite_escala,
-                        0, c_white, 1);
-
-    // Nombre
-    if (i == 1)
-{
-    draw_set_color(sel_p1 ? make_color_rgb(255,80,80) : make_color_rgb(140,80,80));
-    draw_text(cx1+card_w/2, cards_y+card_h*0.88, "RECOLOR");
-}
-else
-{
-    draw_set_color(sel_p1 ? make_color_rgb(255,120,120) : make_color_rgb(140,110,80));
-    draw_text(cx1+card_w/2, cards_y+card_h*0.88, "ORIGINAL");
+    draw_set_color(sel_p1 ? make_color_rgb(100,180,255) : make_color_rgb(140,110,80));
+    draw_text(cx1+card_w/2, cards_y+card_h*0.88, char_nombres[idx]);
 }
 
-    // --- Tarjeta CPU ---
-    var cx2 = cards_p2_x[i];
-    var sel_cpu = (cpu_sel == i);
+// --- TARJETAS CPU ---
+for (var i = 0; i < 2; i++)
+{
+    var idx = (i == 0) ? p2_idx0 : p2_idx1;
+    if (idx >= total_chars) continue;
 
-    draw_set_color(sel_cpu ? make_color_rgb(44,14,14) : color_card);
+    var cx2    = cards_p2_x[i];
+    var sel_c  = (cpu_sel == idx);
+    var spr    = char_sprites_p2[idx];
+    var esc    = (card_h * 0.65) / sprite_get_height(spr);
+
+    draw_set_color(sel_c ? make_color_rgb(44,14,14) : color_card);
     draw_rectangle(cx2, cards_y, cx2+card_w, cards_y+card_h, false);
-    draw_set_color(sel_cpu ? make_color_rgb(212,74,74) : make_color_rgb(40,28,14));
+    draw_set_color(sel_c ? make_color_rgb(212,74,74) : make_color_rgb(40,28,14));
     draw_rectangle(cx2, cards_y, cx2+card_w, cards_y+card_h, true);
 
-    // Sprite del enemigo centrado en la tarjeta
-    var sprite_x2 = cx2 + card_w/2;
-    var sprite_escala2 = (card_h * 0.65) / sprite_get_height(spr_enemy);
+    draw_sprite_ext(spr, 0, cx2+card_w/2, cards_y+card_h*0.75, esc, esc, 0, c_white, 1);
 
-    if (i == 1)
-        draw_sprite_ext(spr_enemy, 0, sprite_x2, sprite_y,
-                        sprite_escala2, sprite_escala2,
-                        0, make_color_rgb(220,80,80), 1);
-    else
-        draw_sprite_ext(spr_enemy, 0, sprite_x2, sprite_y,
-                        sprite_escala2, sprite_escala2,
-                        0, c_white, 1);
+    draw_set_color(sel_c ? make_color_rgb(255,120,120) : make_color_rgb(140,110,80));
+    draw_text(cx2+card_w/2, cards_y+card_h*0.88, char_nombres[idx]);
+}
 
-    
-    if (i == 1){ 
-        draw_set_color(sel_cpu ? make_color_rgb(255,80,80) : make_color_rgb(140,80,80));
-        draw_text(cx2+card_w/2, cards_y+card_h*0.88, "RECOLOR");
-	}else{
-		draw_set_color(sel_cpu ? make_color_rgb(255,120,120) : make_color_rgb(140,110,80));
-		draw_text(cx2+card_w/2, cards_y+card_h*0.88, "ORIGINAL");
-	}
+// --- FLECHAS JUGADOR 1 (solo si hay más de 2 personajes) ---
+if (global.dios_desbloqueado)
+{
+    // Flecha izquierda P1
+    flecha_p1_izq_x = cards_p1_x[0] - 24;
+    flecha_p1_der_x = cards_p1_x[1] + card_w + 4;
+    flecha_p2_izq_x = cards_p2_x[0] - 24;
+    flecha_p2_der_x = cards_p2_x[1] + card_w + 4;
+    flecha_y = cards_y + card_h/2 - 12;
+    flecha_h = 24;
+    flecha_w = 20;
+
+    // Flechas P1
+    draw_set_color(make_color_rgb(212, 168, 67));
+    draw_rectangle(flecha_p1_izq_x, flecha_y, flecha_p1_izq_x+flecha_w, flecha_y+flecha_h, true);
+    draw_set_halign(fa_center);
+    draw_text(flecha_p1_izq_x+flecha_w/2, flecha_y+4, "<");
+
+    draw_rectangle(flecha_p1_der_x, flecha_y, flecha_p1_der_x+flecha_w, flecha_y+flecha_h, true);
+    draw_text(flecha_p1_der_x+flecha_w/2, flecha_y+4, ">");
+
+    // Flechas CPU
+    draw_rectangle(flecha_p2_izq_x, flecha_y, flecha_p2_izq_x+flecha_w, flecha_y+flecha_h, true);
+    draw_text(flecha_p2_izq_x+flecha_w/2, flecha_y+4, "<");
+
+    draw_rectangle(flecha_p2_der_x, flecha_y, flecha_p2_der_x+flecha_w, flecha_y+flecha_h, true);
+    draw_text(flecha_p2_der_x+flecha_w/2, flecha_y+4, ">");
 }
 
 // ============================================================
